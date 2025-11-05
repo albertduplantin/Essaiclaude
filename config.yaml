@@ -1,0 +1,80 @@
+llm:
+  provider: openai
+  models:
+    openai:
+      model_name: gpt-4-turbo-preview
+      temperature: 0.7
+      max_tokens: 2000
+    anthropic:
+      model_name: claude-3-sonnet-20240229
+      temperature: 0.7
+      max_tokens: 2000
+    local:
+      model_path: ./models/local-model
+      context_length: 4096
+
+embedding:
+  provider: openai
+  models:
+    openai:
+      model_name: text-embedding-3-small
+      dimension: 1536
+    sentence_transformers:
+      model_name: all-MiniLM-L6-v2
+      dimension: 384
+
+vector_db:
+  provider: qdrant
+  qdrant:
+    url: http://localhost:6333
+    collection_name: rag_documents
+    vector_size: 1536
+    distance: Cosine
+  pinecone:
+    environment: us-east-1
+    index_name: rag-index
+    dimension: 1536
+    metric: cosine
+  weaviate:
+    url: http://localhost:8080
+    class_name: Document
+    vectorizer: none
+
+document_processing:
+  supported_formats:
+    - pdf
+    - txt
+    - docx
+  chunking:
+    strategy: semantic  # Options: semantic, fixed, recursive
+    chunk_size: 1000
+    chunk_overlap: 200
+    max_chunks: 100
+    separators:
+      - "\n\n"
+      - "\n"
+      - " "
+      - ""
+
+rag:
+  retrieval:
+    top_k: 5
+    similarity_threshold: 0.7
+    rerank: false
+  generation:
+    use_context: true
+    include_sources: true
+    max_context_length: 4000
+
+memory:
+  enabled: true
+  type: sqlite  # Options: sqlite, postgres
+  path: ./data/memory.db
+  max_messages: 50
+  summary_interval: 10
+
+logging:
+  level: INFO
+  format: json
+  file: ./logs/rag_agent.log
+  console: true
